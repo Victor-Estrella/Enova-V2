@@ -68,10 +68,10 @@ export default function Avaliacoes() {
 
       {!data ? <div className="wrap mt-8"><Estado error={error} /></div> : (
         <div className="wrap mt-10">
-        <ul ref={lista} className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none]" data-lenis-prevent-horizontal>
+        <ul ref={lista} className="flex snap-x snap-mandatory gap-5 overflow-x-auto pt-3 pb-6 [scrollbar-width:none]" data-lenis-prevent-horizontal>
           {data.map((a, i) => (
-            <li key={a.id} className={`relative flex w-[85%] shrink-0 snap-start flex-col rounded-4xl p-7 sm:w-96 lg:w-[calc((100%-2.5rem)/3)] ${i % 3 === 0 ? 'bg-brand-900 text-white' : i % 3 === 1 ? 'bg-sun text-brand-900' : 'bg-brand-100'}`}>
-              <Quote className="size-9 opacity-30" />
+            <li key={a.id} className={`group relative flex w-[85%] shrink-0 snap-start flex-col rounded-4xl p-7 transition duration-300 hover:-translate-y-2 hover:shadow-[0_14px_22px_-14px_rgb(7_51_47/0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-96 lg:w-[calc((100%-2.5rem)/3)] ${i % 3 === 0 ? 'bg-brand-900 text-white' : i % 3 === 1 ? 'bg-sun text-brand-900' : 'bg-brand-100'}`}>
+              <Quote className="size-9 opacity-30 transition duration-300 group-hover:scale-125 group-hover:opacity-70 motion-reduce:transition-none" />
               <p className="mt-4 mb-8 font-display text-xl leading-snug font-semibold break-words">{a.mensagem}</p>
               <div className="mt-auto flex items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white font-display font-bold text-brand-900">{a.nome.trim()[0]?.toUpperCase()}</span>

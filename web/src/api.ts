@@ -43,7 +43,8 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   if (!res) throw new ApiIndisponivel()
   // sem API publicada, o servidor do site responde texto ou HTML no lugar de JSON
   const json = res.headers.get('content-type')?.includes('application/json')
-  if (!json && res.status !== 204) throw new ApiIndisponivel()
+  // a Vercel responde rotas inexistentes com um 404 próprio, até em JSON
+  if ((!json && res.status !== 204) || res.headers.has('x-vercel-error')) throw new ApiIndisponivel()
   if (res.status === 401 && token) {
     session.clear()
     location.assign('/entrar')

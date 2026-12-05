@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, dataBR, numero, type Sistema as Dados } from '../api'
+import { Confirmacao } from '../controles'
 import { Estado, Form, Grafico, useApi } from '../ui'
 import { camposSistema, hoje } from './campos'
 
@@ -7,13 +9,13 @@ export default function Sistema() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data, error, reload } = useApi<Dados>(`/sistemas/${id}`)
+  const confirmacao = useRef<HTMLDialogElement>(null)
   if (!data) return <Estado error={error} />
 
   const { analises = [], manutencoes = [] } = data
   const ultima = analises.at(-1)
 
   async function excluir() {
-    if (!confirm('Excluir este sistema e todo o histórico dele?')) return
     await api(`/sistemas/${id}`, 'DELETE')
     navigate('/sistemas')
   }
@@ -75,9 +77,12 @@ export default function Sistema() {
         <summary className="font-bold">Editar ou excluir sistema</summary>
         <div className="mt-4 grid max-w-sm gap-3">
           <Form key={JSON.stringify(camposSistema(data))} botao="Salvar alterações" campos={camposSistema(data)} onSubmit={salvar('', 'PUT')} />
-          <button onClick={excluir} className="btn-ghost text-rose-600">Excluir sistema</button>
+          <button onClick={() => confirmacao.current?.showModal()} className="btn-ghost text-rose-600">Excluir sistema</button>
         </div>
       </details>
+
+      <Confirmacao dialogo={confirmacao} titulo="Excluir sistema?" acao="Excluir" onConfirmar={excluir}
+        texto={`"${data.localizacao}" e todo o histórico dele serão apagados. Não dá para desfazer.`} />
     </div>
   )
 }

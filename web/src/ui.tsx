@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, dataBR, numero, type Mes } from './api'
 import logo from './assets/logo.svg'
+import { CampoData, Selecao } from './controles'
 
 /** Busca com estados de carregando e erro, para nenhuma tela ficar em branco. */
 export function useApi<T>(path: string) {
@@ -37,15 +38,21 @@ export function Form({ campos, botao, onSubmit, children }: {
 }) {
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [versao, setVersao] = useState(0) // recria os campos personalizados após salvar
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
+    const dados = new FormData(form)
+    // os campos de data são próprios, então o obrigatório é conferido aqui
+    const semData = campos.find((c) => c.type === 'date' && c.required !== false && !dados.get(c.name))
+    if (semData) return setErro(`Preencha o campo "${semData.label}".`)
     setEnviando(true)
     setErro('')
     try {
-      await onSubmit(Object.fromEntries(new FormData(form)) as Record<string, string>)
+      await onSubmit(Object.fromEntries(dados) as Record<string, string>)
       form.reset()
+      setVersao((v) => v + 1)
     } catch (err) {
       setErro((err as Error).message)
     } finally {
@@ -55,18 +62,23 @@ export function Form({ campos, botao, onSubmit, children }: {
 
   return (
     <form onSubmit={enviar} className="grid gap-3">
-      {campos.map(({ label, options, value, required = true, ...campo }) => (
-        <label key={campo.name} className="label">
-          {label}
-          {options ? (
-            <select name={campo.name} defaultValue={value} className="input">
-              {options.map((o) => <option key={o}>{o}</option>)}
-            </select>
-          ) : (
+      {campos.map(({ label, options, value, required = true, ...campo }) => {
+        const chave = `${campo.name}-${versao}`
+        if (options || campo.type === 'date') return (
+          <div key={chave} className="label">
+            {label}
+            {options
+              ? <Selecao name={campo.name} rotulo={label} options={options} value={value as string | undefined} />
+              : <CampoData name={campo.name} rotulo={label} value={value as string | undefined} max={campo.max as string | undefined} />}
+          </div>
+        )
+        return (
+          <label key={campo.name} className="label">
+            {label}
             <input {...campo} required={required} defaultValue={value} className="input" />
-          )}
-        </label>
-      ))}
+          </label>
+        )
+      })}
       {erro && <p role="alert" className="text-sm font-semibold text-rose-600">{erro}</p>}
       <button className="btn" disabled={enviando}>{enviando ? 'Enviando…' : botao}</button>
       {children}

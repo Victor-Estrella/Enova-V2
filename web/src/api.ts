@@ -11,6 +11,16 @@ export type Painel = {
 }
 export type Avaliacao = { id: number; nome: string; mensagem: string; nota: number }
 
+/**
+ * O site pode estar publicado sem a API (ex.: só o front na Vercel).
+ * Nesse caso as telas caem no modo de demonstração em vez de mostrar erro.
+ */
+export class ApiIndisponivel extends Error {
+  constructor() {
+    super('Isso só funciona rodando o projeto localmente: a API não está publicada nesta demonstração.')
+  }
+}
+
 const KEY = 'enova_token'
 export const session = {
   get: () => localStorage.getItem(KEY),
@@ -30,7 +40,10 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     body: body ? JSON.stringify(body) : undefined,
   }).catch(() => null)
 
-  if (!res) throw new Error('Não foi possível falar com a API.')
+  if (!res) throw new ApiIndisponivel()
+  // sem API publicada, o servidor do site responde texto ou HTML no lugar de JSON
+  const json = res.headers.get('content-type')?.includes('application/json')
+  if (!json && res.status !== 204) throw new ApiIndisponivel()
   if (res.status === 401 && token) {
     session.clear()
     location.assign('/entrar')

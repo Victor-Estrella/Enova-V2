@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { api, dataBR, numero, type Mes } from './api'
+import { ApiIndisponivel, api, dataBR, numero, type Mes } from './api'
 import logo from './assets/logo.svg'
 import { CampoData, Selecao } from './controles'
 
@@ -7,11 +7,15 @@ import { CampoData, Selecao } from './controles'
 export function useApi<T>(path: string) {
   const [data, setData] = useState<T>()
   const [error, setError] = useState('')
+  const [indisponivel, setIndisponivel] = useState(false)
   const reload = useCallback(() => {
-    api<T>(path).then((d) => { setData(d); setError('') }, (e: Error) => setError(e.message))
+    api<T>(path).then(
+      (d) => { setData(d); setError(''); setIndisponivel(false) },
+      (e: Error) => { setError(e.message); setIndisponivel(e instanceof ApiIndisponivel) }
+    )
   }, [path])
   useEffect(reload, [reload])
-  return { data, error, reload }
+  return { data, error, indisponivel, reload }
 }
 
 export function Logo({ claro = false }: { claro?: boolean }) {

@@ -11,8 +11,16 @@ function Estrelas({ nota, className = 'size-4' }: { nota: number; className?: st
   )
 }
 
+/** Mostradas quando o site está publicado sem a API. */
+const EXEMPLOS: Avaliacao[] = [
+  { id: -1, nome: 'Marina', mensagem: 'Vi a queda de produção no gráfico antes da conta de luz chegar.', nota: 5 },
+  { id: -2, nome: 'Rafael', mensagem: 'O alerta de manutenção atrasada evitou que o galpão parasse.', nota: 5 },
+  { id: -3, nome: 'Júlia', mensagem: 'Simples de usar. Cadastrei os três sistemas em poucos minutos.', nota: 4 },
+]
+
 export default function Avaliacoes() {
-  const { data, error, reload } = useApi<Avaliacao[]>('/avaliacoes')
+  const { data: recebidas, error, indisponivel, reload } = useApi<Avaliacao[]>('/avaliacoes')
+  const data = recebidas ?? (indisponivel ? EXEMPLOS : undefined)
   const dialogo = useRef<HTMLDialogElement>(null)
   const lista = useRef<HTMLUListElement>(null)
   const [nota, setNota] = useState(5)
@@ -64,6 +72,7 @@ export default function Avaliacoes() {
         </div>
       </div>
 
+      {indisponivel && <p className="wrap mt-4 text-xs font-semibold text-slate-500">Avaliações de exemplo: a API não está publicada nesta demonstração.</p>}
       {enviado && <p role="status" className="wrap mt-4 text-sm font-bold text-brand-600">Obrigado pela avaliação!</p>}
 
       {!data ? <div className="wrap mt-8"><Estado error={error} /></div> : (

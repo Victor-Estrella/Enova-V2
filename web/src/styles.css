@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/sora';
+
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Sora Variable', system-ui, sans-serif;
+  /* verde-azulado do cabeçalho do v1 */
+  --color-brand-50: #eefaf6;
+  --color-brand-100: #d7f3e9;
+  --color-brand-300: #7fd6bd;
+  --color-brand-500: #0b9586;
+  --color-brand-600: #087a6e;
+  --color-brand-900: #07332f;
+  --color-sun: #f5b82e;
+  --color-ink: #10231f;
+}
+
+@layer base {
+  html { scroll-padding-top: 5rem; }
+  body { @apply bg-[#f6faf8] font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .card { @apply rounded-3xl border border-brand-900/8 bg-white p-6 shadow-[0_8px_30px_-18px_rgb(7_51_47/0.35)]; }
+  .input { @apply mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-ink transition focus:border-brand-500 focus:bg-white; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-600 disabled:opacity-50; }
+  .btn-sun { @apply inline-flex items-center justify-center gap-2 rounded-full bg-sun px-6 py-3 text-sm font-bold text-brand-900 transition hover:brightness-105; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border border-current/25 px-5 py-2.5 text-sm font-bold transition hover:bg-current/8; }
+  .label { @apply block text-sm font-semibold text-slate-600; }
+  .eyebrow { @apply text-xs font-bold tracking-[0.18em] text-brand-600 uppercase; }
+  .titulo { @apply mt-2 text-3xl font-bold sm:text-4xl; }
+}
+
+.rv { opacity: 0; transform: translateY(32px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rv.in { opacity: 1; transform: none; }
+.zoom-lento { animation: zoom-lento 18s ease-out both; }
+@keyframes zoom-lento { from { transform: scale(1.14); } to { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rv { opacity: 1; transform: none; transition: none; }
+  .zoom-lento { animation: none; }
+}
